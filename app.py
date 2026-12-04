@@ -269,7 +269,36 @@ def add_to_cart(product_id):
     flash(f'{product["name"]} add to cart.',"success")
     return redirect(url_for("view_cart"))
     
-
+from decimal import Decimal
+@app.route("/cart")
+def view_cart():
+    if not session.get("id"):
+        flash("Login to view your cart","info")
+        return redirect(url_for("login"))
+    cart = session.get("cart",{})
+    items = []
+    total = Decimal("0.00")
+    try:
+        for product_key,quantity in cart.items():
+            product = get_product_by_id(int(product_key))
+            if (product is None or product["price"] is None or
+                quantity>product["quantity"]):
+                items.append({
+                    "name":product["name"] if product else "Unavilable product",
+                    "quantity":quantity,
+                    "available":False,
+                })
+                continue
+            price = Decimal(str(product["price"])).quantize(Decimal("0.01"))
+            subtotal = price*quantity
+            total += subtotal
+            items.append({
+                "name":product['name'],
+                "quantity":quantity,
+                "price":price,
+                "subtotal":subtotal,
+                "available":True
+            })
 
 @app.route("/logout")
 def logout():
