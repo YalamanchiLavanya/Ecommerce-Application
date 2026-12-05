@@ -143,19 +143,18 @@ def get_product_by_id(product_id):
             cursor.execute(
                 """
                 SELECT
-                    PRODUCTID AS product_id,
-                    PRODUCTNAME AS name,
-                    DESCRIPTION AS description,
-                    CATEGORY AS category_name,
-                    QUANTITY AS stock,
-                    BUYPRICE AS buy_price,
-                    SALEPRICE AS price,
-                    IMGNAME AS image,
-                    STOREDPATH AS stored_path,
-                    IS_ACTIVE AS is_active
-                FROM PRODUCTS
-                WHERE PRODUCTID = %s
-                AND IS_ACTIVE = 1
+            PRODUCTID AS id,
+            PRODUCTNAME AS name,
+            DESCRIPTION AS description,
+            CATEGORY AS category,
+            QUANTITY AS stock,
+            BUYPRICE AS buyprice,
+            SALEPRICE AS price,
+            IMGNAME AS imgname,
+            STOREDPATH AS storedpath,
+            IS_ACTIVE AS is_active
+        FROM products
+        WHERE PRODUCTID = %s
                 """,
                 (product_id,)
             )
