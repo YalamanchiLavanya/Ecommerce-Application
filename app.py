@@ -221,13 +221,13 @@ def product_details(product_id):
 
     cart = session.get("cart",{})
     cart_quantity = cart.get(str(product_id),0)
-    remaining_to_add = max(0,product["qunatity"] - cart_quantity)
+    remaining_to_add = max(0,product["stock"] - cart_quantity)
 
     return render_template(
         "user/product_details.html",
         product = product,
         cart_token = session.get("cart_token"),
-        cart_qunatity = cart_quantity,
+        cart_quantity = cart_quantity,
         remaining_to_add = remaining_to_add,
     )
 
@@ -260,7 +260,7 @@ def add_to_cart(product_id):
     cart = session.get("cart",{})
     product_key = str(product_id)
     quantity = cart.get(product_key,0)+1
-    if quantity > product["quantity"]:
+    if quantity > product["stock"]:
         flash("There is not enough stock to add another unit","warning")
         return redirect(url_for("product_details",product_id=product_id))
     cart[product_key] = quantity
@@ -280,7 +280,7 @@ def view_cart():
         for product_key,quantity in cart.items():
             product = get_product_by_id(int(product_key))
             if (product is None or product["price"] is None or
-                quantity>product["quantity"]):
+                quantity>product["stock"]):
                 items.append({
                     "name":product["name"] if product else "Unavilable product",
                     "quantity":quantity,
