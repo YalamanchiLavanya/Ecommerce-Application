@@ -37,11 +37,39 @@
                     <p class="h4 fw-bold mb-3">₹{{ "%.2f"|format(product.price) }}</p>
                 {% endif %}
 
-                {% if product.quantity > 0 %}
-                    <p class="text-success">In stock · {{ product.quantity }} available</p>
+                            {% if product.quantity > 0 %}
+                <p class="text-success mb-2">
+                    In stock · {{ product.quantity }} available
+                </p>
+            {% else %}
+                <p class="text-muted mb-2">Out of stock</p>
+            {% endif %}
+
+            {% if cart_quantity > 0 %}
+                <p class="mb-2">In your cart · {{ cart_quantity }}</p>
+            {% endif %}
+
+            {% if product.quantity > 0 and product.price is not none %}
+                {% if session.get("id") %}
+                    {% if remaining_to_add > 0 %}
+                        <form method="post"
+                            action="{{ url_for('add_to_cart', product_id=product.id) }}"
+                            class="mt-3">
+                            <input type="hidden" name="cart_token" value="{{ cart_token }}">
+                            <button type="submit" class="btn btn-dark">Add to Cart</button>
+                        </form>
+                    {% else %}
+                        <p class="text-muted mb-2">You’ve reached the current stock limit.</p>
+                        <a href="{{ url_for('view_cart') }}" class="btn btn-outline-dark">
+                            View Cart
+                        </a>
+                    {% endif %}
                 {% else %}
-                    <p class="text-muted">Out of stock</p>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-dark mt-3">
+                        Log in to add to cart
+                    </a>
                 {% endif %}
+            {% endif %}
 
                 {% if product.description %}
                     <h2 class="h5 mt-4">Product Description</h2>
