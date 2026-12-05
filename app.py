@@ -216,8 +216,22 @@ def product_details(product_id):
         return "This Product is temporarily unavailable.",503
     if product is None:
         abort(404)
-    return render_template("user/product_details.html",
-                           product=product)
+    if session.get("id") and "cart_token" not in session:
+        session["cart_token"] = secrets.token_urlsafe(32)
+
+    cart = session.get("cart",{})
+    cart_quantity = cart.get(str(product_id),0)
+    remaining_to_add = max(0,product["qunatity"] - cart_quantity)
+
+    return render_template(
+        "user/product_details.html",
+        product = product,
+        cart_token = session.get("cart_token"),
+        cart_qunatity = cart_quantity,
+        remaining_to_add = remaining_to_add,
+    )
+
+
 import secrets
 #Add to Cart,View Cart..
 @app.route("/cart/add/<int:product_id>",
