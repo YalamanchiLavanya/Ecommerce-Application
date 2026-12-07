@@ -321,12 +321,24 @@ def view_cart():
     if not session.get("id"):
         flash("Login to view your cart","info")
         return redirect(url_for("login"))
+
+    if "cart_token" not in session:
+        session["cart_token"] = secrets.token_urlsafe(32)
+    
     cart = session.get("cart",{})
     items = []
     total = Decimal("0.00")
     try:
         for product_key,quantity in cart.items():
+            product_id = int(product_key)
             product = get_product_by_id(int(product_key))
+            item = {
+                "id":product_id,
+                "name":product["name"] if product else "Unavailable",
+                "quantity":quantity,
+                "available":False,
+                "can_increase":False
+            }
             if (product is None or product["price"] is None or
                 quantity>product["stock"]):
                 items.append({
