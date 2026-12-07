@@ -267,6 +267,54 @@ def add_to_cart(product_id):
     session["cart"] = cart #Reassign the cart value telling Flask to storeinsession
     flash(f'{product["name"]} added to cart.',"success")
     return redirect(url_for("view_cart"))
+
+@app.route('/cart/update/<int:produt_id>')
+def update_cart(product_id):
+     if not session.get("id"):
+        flash("Login to add products to your cart.","info")
+        return redirect(url_for('login'))
+     expected_token = session.get("cart_token")
+     submitted_token = request.form.get("cart_token","")
+     if not expected_token or not secrets.compare_digest(
+            expected_token.encode("utf-8"),
+            submitted_token.encode('utf-8'),):
+            abort(400)
+     action = request.form.get("action")
+     if action not in ("increase","decrease","remove"):
+         abort(400)
+     cart = session.get("cart",{})
+     product_key = str(product_id)
+     quantity = cart.get(product_key,0)
+     if quantity == 0:
+         flash("This product is not longer in your cart..","info")   
+         return redirect(url_for("view_cart"))
+     if action == "increase":
+         try:
+             product = get_product_by_id(product_id) 
+         except Error:
+             app.logger.exception("Could not check stock for product","%s",product_id) 
+             flash("Couldnot update the Quantity.Please try again","danger")
+             return redirect(url_for("view_cart")) 
+         if product is None or product["price"] is None:
+             flash("This product is Currently unavailable","warning")
+             return redirect(url_for("view_cart"))
+         new_quantity = quantity + 1
+         if new_quantity > product['stock']:
+             flash("There is not enough Stock","warning")
+             return redirect(url_for("view_cart"))
+         cart[product_key] = new_quantity
+
+     elif action == "decrease" and quantity>1: 
+         cart[product_key] = quantity-1
+
+     else:
+         cart.pop(product_key) 
+         flash("Item is removed from the cart","info")
+     session['cart']=cart
+     return redirect(url_for("view_cart"))    
+             
+             
+
 from decimal import Decimal
 @app.route("/cart")
 def view_cart():
