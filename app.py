@@ -268,7 +268,7 @@ def add_to_cart(product_id):
     flash(f'{product["name"]} added to cart.',"success")
     return redirect(url_for("view_cart"))
 
-@app.route('/cart/update/<int:produt_id>')
+@app.route('/cart/update/<int:product_id>',methods=['Post'])
 def update_cart(product_id):
      if not session.get("id"):
         flash("Login to add products to your cart.","info")
@@ -339,8 +339,9 @@ def view_cart():
                 "available":False,
                 "can_increase":False
             }
-            if (product is not None and product["price"] is not None and
-                quantity <= product["stock"]):
+            if (product is not None 
+                and product["price"] is not None
+                and quantity <= product["stock"]):
                   price = Decimal(str(product["price"])).quantize(Decimal("0.01"))
                   subtotal = price*quantity
                   total += subtotal
@@ -353,7 +354,10 @@ def view_cart():
     except Error:
         app.logger.exception("Could not load the cart")
         return "Your Cart is temporarily unavailable",503
-    return render_template("user/cart.html",items=items,total=total) 
+    return render_template("user/cart.html",
+                           cart_token = session["cart_token"],
+                           items=items,
+                           total=total) 
 
     
 
