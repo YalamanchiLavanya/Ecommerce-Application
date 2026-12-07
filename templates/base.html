@@ -60,11 +60,13 @@
                 <a href="#" class="nav-icon" aria-label="Search">
                     <i class="bi bi-search"></i>
                 </a>
-
-                <a href="#" class="nav-icon cart-icon" aria-label="Cart">
-                    <i class="bi bi-cart3"></i>
-                    <span class="cart-count">0</span>
+                <a href="{{ url_for('view_cart') }}"
+                class="nav-icon cart-icon"
+                aria-label="View cart">
+                <i class="bi bi-cart3" aria-hidden="true"></i>
+                <span class="cart-count">{{ session.get("cart", {}).values() | sum }}</span>
                 </a>
+
 
                 <!-- Login / Register / Logout -->
                 {% if session.get('id') %}
