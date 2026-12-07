@@ -37,9 +37,9 @@
                     <p class="h4 fw-bold mb-3">₹{{ "%.2f"|format(product.price) }}</p>
                 {% endif %}
 
-                            {% if product.quantity > 0 %}
+                            {% if product.stock > 0 %}
                 <p class="text-success mb-2">
-                    In stock · {{ product.quantity }} available
+                    In stock · {{ product.stock }} available
                 </p>
             {% else %}
                 <p class="text-muted mb-2">Out of stock</p>
@@ -49,7 +49,7 @@
                 <p class="mb-2">In your cart · {{ cart_quantity }}</p>
             {% endif %}
 
-            {% if product.quantity > 0 and product.price is not none %}
+            {% if product.stock > 0 and product.price is not none %}
                 {% if session.get("id") %}
                     {% if remaining_to_add > 0 %}
                         <form method="post"
