@@ -339,24 +339,17 @@ def view_cart():
                 "available":False,
                 "can_increase":False
             }
-            if (product is None or product["price"] is None or
-                quantity>product["stock"]):
-                items.append({
-                    "name":product["name"] if product else "Unavilable product",
-                    "quantity":quantity,
-                    "available":False,
-                })
-                continue
-            price = Decimal(str(product["price"])).quantize(Decimal("0.01"))
-            subtotal = price*quantity
-            total += subtotal
-            items.append({
-                "name":product['name'],
-                "quantity":quantity,
-                "price":price,
-                "subtotal":subtotal,
-                "available":True
-            })
+            if (product is not None and product["price"] is not None and
+                quantity <= product["stock"]):
+                  price = Decimal(str(product["price"])).quantize(Decimal("0.01"))
+                  subtotal = price*quantity
+                  total += subtotal
+                  item.update(available = True,
+                              can_increase = quantity<product['stock'],
+                              price = price,
+                              subtotal = subtotal)
+                  items.append(item)
+
     except Error:
         app.logger.exception("Could not load the cart")
         return "Your Cart is temporarily unavailable",503
