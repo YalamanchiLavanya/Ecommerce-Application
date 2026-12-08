@@ -245,4 +245,19 @@ def create_pending_order(user_id,cart,checkout_key):
         except Exception:
             connection.rollback()
             raise       
-                
+
+#Get customer orders
+def get_customer_order(order_id,user_id):
+    with DatabaseConnection() as connection:
+        with connection.cursor(dictionary = True,
+                               buffered = True)as cursor:
+            cursor.execute(
+                """SELECT o.ORDERID AS ID,o.STATUS AS status,
+                ROUND(SUM(D.SUBTOTAL),2) AS total
+                FROM ORDERS AS o
+                JOIN ORDER_DETAILS AS d ON d.ORDERID = o.ORDERID
+                WHERE o.ORDERID = %S AND o.USERID = %S
+                GROUP BY o.ORDERID,o.STATUS""",
+                (order_id,user_id),
+            ) 
+            return cursor.fetchone()                     
