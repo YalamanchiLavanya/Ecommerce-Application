@@ -3,6 +3,10 @@ from hmac import compare_digest
 #hmac module is to generate and verify keyed-hash
 #message authentication codes..
 
+#after adding checkoutkey column in orders table
+from decimal  import Decimal
+from mysql.connector import IntegrityError,errorcode
+
 class AuthQueries:
     @staticmethod
     def insertUserRecord(name,email,phone,password_hash):
@@ -151,7 +155,7 @@ def get_product_by_id(product_id):
             BUYPRICE AS buyprice,
             SALEPRICE AS price,
             IMGNAME AS imgname,
-            STOREDPATH AS storedpath,
+            STOREDPATH AS image_path,
             IS_ACTIVE AS is_active
         FROM products
         WHERE PRODUCTID = %s
@@ -181,3 +185,48 @@ def get_product_categories():
             )
 
             return cursor.fetchall()
+
+#create functions for proceeding orders
+def create_pending_order(user_id,cart,checkout_key):
+    """Pending Orders"""
+    with DatabaseConnection() as connection:
+        connection.start_transaction()
+        try:
+            with connection.cursor(dictionary = True,
+                                   buffered=True) as cursor:
+                try:
+                    cursor.execute("""INSERT INTO ORDERS (USERID,STATUS,CHECKOUT_KEY) VALUES (%S,'PENDING',%S)""",
+                                   (user_id,checkout_key),)
+                except IntegrityError as error:
+                    if error.errno != errorcode.ER_DUP_ENTRY:
+                        raise
+                    connection.rollback()
+                    cursor.execute(
+                        """SELECT ORDERID FROM ORDERS
+                        WHERE CHECKOUT_KEY = %S AND USERID = %S;
+                        """,
+                        (checkout_key,user_id)
+                    )    
+                    existing_order = cursor.fetchone()
+                    if existing_order is None:
+                        raise
+                    return existing_order["ORDER_ID"]
+
+                order_id = cursor.lastrowid
+                for product_key,quantity in cart.items():
+                    product_id = int(product_key)
+                    cursor.execute(
+                        """SELECT PRODUCTNAME,SALEPRICE,QUANTITY 
+                        FROM PRODUCTS WHERE PRODUCTID = %S
+                        AND IS_ACTIVE = TRUE""",(product_id)
+                    )
+                    product = cursor.fetchone()
+                    if product is None or product['SALEPRICE'] is None:
+                        raise ValueError("A product in your cart is Unavaialable")
+                    if not 1 <= quantity <= (product["stock"] or 0):
+                        raise ValueError(
+                            f"Check the available stock for {product["productName"]}"
+                        )
+                    price = Decimal(str(product["SALEPRICE"])).qunatize(
+                        Decimal("0.01")
+                    )
