@@ -941,9 +941,9 @@ body > section.py-5.bg-white .row.align-items-start > div:last-child .h4 {
 }
 
 .categories a {
-    display: inline-flex;
-    justify-content: center;
-    align-items: center;
+    display: flex;
+    justify-content:center;
+    align-items:center;
     padding: 12px 25px;
     border-radius: 30px;
     background: #f0edff;
@@ -1055,5 +1055,167 @@ body > section.py-5.bg-white .row.align-items-start > div:last-child .h4 {
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
+    }
+}
+
+/* Order Confirmation Page */
+.order-confirmation {
+    min-height: 75vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.order-confirmation .confirmation-card {
+    width: 100%;
+    max-width: 550px;
+    padding: 45px 35px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.10);
+}
+
+.order-confirmation .success-icon {
+    width: 85px;
+    height: 85px;
+    margin: 0 auto 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #e6f8ed;
+    color: #198754;
+    border-radius: 50%;
+    font-size: 45px;
+}
+
+.order-confirmation h1 {
+    color: #198754;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.order-confirmation h2 {
+    color: #222;
+    font-size: 23px;
+    margin-bottom: 15px;
+}
+
+.order-confirmation p {
+    color: #555;
+    font-size: 17px;
+    margin: 12px 0;
+}
+
+.order-confirmation .order-total {
+    font-size: 22px;
+    font-weight: 700;
+    color: #198754;
+    margin: 20px 0 25px;
+}
+
+.order-confirmation .continue-btn {
+    display: inline-block;
+    padding: 12px 28px;
+    background: #212529;
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: 0.3s ease;
+}
+
+.order-confirmation .continue-btn:hover {
+    background: #198754;
+    color: white;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 576px) {
+    .order-confirmation .confirmation-card {
+        padding: 30px 20px;
+    }
+
+    .order-confirmation h1 {
+        font-size: 24px;
+    }
+}
+
+/* =================================
+   CENTER PRODUCT CATEGORIES
+================================= */
+
+.categories-section {
+    width: 100% !important;
+    max-width: 1200px;
+    margin: 35px auto !important;
+    padding: 0 20px;
+    text-align: center !important;
+}
+
+/* Categories Heading */
+.categories-section h2 {
+    width: 100%;
+    margin: 0 0 22px !important;
+    padding: 0 !important;
+    text-align: center !important;
+    font-size: 26px;
+    font-weight: 800;
+}
+
+/* Category Navigation */
+.category-nav {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 12px;
+    width: 100%;
+    margin: 0 auto !important;
+    padding: 0;
+}
+
+/* Category Buttons */
+.category-nav .category-link {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px !important;
+    margin: 0 !important;
+    color: #5045a8;
+    background: #eeedff;
+    border: 1px solid #e1dfff;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all .3s ease;
+}
+
+.category-nav .category-link:hover,
+.category-nav .category-link.active {
+    color: #fff;
+    background: #5b50e7;
+    border-color: #5b50e7;
+    transform: translateY(-2px);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .categories-section {
+        padding: 0 12px;
+    }
+
+    .category-nav {
+        gap: 9px;
+    }
+
+    .category-nav .category-link {
+        padding: 10px 16px !important;
+        font-size: 13px;
     }
 }
