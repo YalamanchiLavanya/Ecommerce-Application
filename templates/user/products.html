@@ -34,24 +34,38 @@
 
 <hr>
 
+
 <!-- Product Categories -->
-<h2>Categories</h2>
+<section class="categories-section">
 
-<a href="{{ url_for('products', q=search) }}">
-    All Products
-</a>
+    <h2>Categories</h2>
 
-{% for category in categories %}
+    <nav class="category-nav">
 
-    <a href="{{ url_for(
-        'products',
-        category=category['category_name'],
-        q=search
-    ) }}">
-        {{ category['category_name'] }}
-    </a>
+        <a href="{{ url_for('products', q=search) }}"
+           class="category-link {% if not selected_category %}active{% endif %}">
+            All Products
+        </a>
 
-{% endfor %}
+        {% for category in categories %}
+
+            <a href="{{ url_for(
+                'products',
+                category=category['category_name'],
+                q=search
+            ) }}"
+               class="category-link {% if selected_category == category['category_name'] %}active{% endif %}">
+
+                {{ category['category_name'] }}
+
+            </a>
+
+        {% endfor %}
+
+    </nav>
+
+</section>
+
 
 <hr>
 
