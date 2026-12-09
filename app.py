@@ -375,7 +375,7 @@ def place_order():
             expected_token.encode("utf-8"),
             submitted_token.encode('utf-8'),):
             abort(400)
-    checkout_key = sha256(excepted_token.encode("utf-8")).hexdigest()
+    checkout_key = sha256(expected_token.encode("utf-8")).hexdigest()
     try:
         order_id = create_pending_order(user_id,cart,checkout_key)
     except ValueError as error:
@@ -389,6 +389,21 @@ def place_order():
     session.pop("cart_token",None)
     return redirect(url_for("order_confirmation",
                             order_id=order_id))
+
+#Route for orders with id
+@app.route('/orders/<int:order_id>/confirmation')
+def order_confirmation(order_id):
+    user_id = session.get("id")
+    if not user_id:
+        return redirect(url_for('login'))
+    try:
+        order = get_customer_order(order_id,user_id) 
+    except Error:
+        app.logger.exception("Could not load order %s",order_id)  
+        abort(503)
+    if order is None:
+        abort(404)
+    return render_template("user/order_confirmation.html",order=order)          
             
     
 
