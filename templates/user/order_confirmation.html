@@ -1,14 +1,35 @@
+
 {% extends "base.html" %}
 
 {% block title %}Order #{{ order.id }} | ShopZone{% endblock %}
 
 {% block content %}
-<section class="container py-5">
-    <h1>Order #{{ order.id }}</h1>
-    <p>Order status: {{ order.status }}</p>
-    <p>Total: ₹{{ "%.2f"|format(order.total) }}</p>
-    <a href="{{ url_for('products') }}" class="btn btn-outline-dark">
-        Continue Shopping
-    </a>
+
+<section class="order-confirmation">
+    <div class="confirmation-card">
+
+        <div class="success-icon">
+            ✓
+        </div>
+
+        <h1>Order Placed Successfully!</h1>
+
+        <h2>Order #{{ order.id }}</h2>
+
+        <p>
+            Order Status:
+            <strong>{{ order.status }}</strong>
+        </p>
+
+        <p class="order-total">
+            Total: ₹{{ "%.2f"|format(order.total) }}
+        </p>
+
+        <a href="{{ url_for('products') }}" class="continue-btn">
+            Continue Shopping
+        </a>
+
+    </div>
 </section>
+
 {% endblock %}
