@@ -195,39 +195,48 @@ def create_pending_order(user_id,cart,checkout_key):
             with connection.cursor(dictionary = True,
                                    buffered=True) as cursor:
                 try:
-                    cursor.execute("""INSERT INTO ORDERS (USERID,STATUS,CHECKOUT_KEY) VALUES (%S,'PENDING',%S)""",
-                                   (user_id,checkout_key),)
+                   cursor.execute("""
+                        INSERT INTO ORDERS (USERID, STATUS, CHECKOUT_KEY)
+                        VALUES (%s, 'PENDING', %s)
+                    """, (user_id, checkout_key))
                 except IntegrityError as error:
                     if error.errno != errorcode.ER_DUP_ENTRY:
                         raise
                     connection.rollback()
                     cursor.execute(
                         """SELECT ORDERID FROM ORDERS
-                        WHERE CHECKOUT_KEY = %S AND USERID = %S;
+                        WHERE CHECKOUT_KEY = %s AND USERID = %s;
                         """,
                         (checkout_key,user_id)
                     )    
                     existing_order = cursor.fetchone()
                     if existing_order is None:
                         raise
-                    return existing_order["ORDER_ID"]
+                    return existing_order["ORDERID"]
 
                 order_id = cursor.lastrowid
                 for product_key,quantity in cart.items():
                     product_id = int(product_key)
                     cursor.execute(
-                        """SELECT PRODUCTNAME,SALEPRICE,QUANTITY 
-                        FROM PRODUCTS WHERE PRODUCTID = %S
-                        AND IS_ACTIVE = TRUE""",(product_id)
-                    )
+                                    """
+                                    SELECT
+                                        PRODUCTNAME AS productName,
+                                        SALEPRICE AS salePrice,
+                                        QUANTITY AS stock
+                                    FROM PRODUCTS
+                                    WHERE PRODUCTID = %s
+                                    AND IS_ACTIVE = TRUE
+                                    """,
+                                    (product_id,)
+                                )
                     product = cursor.fetchone()
-                    if product is None or product['SALEPRICE'] is None:
+                    if product is None or product['salePrice'] is None:
                         raise ValueError("A product in your cart is Unavaialable")
                     if not 1 <= quantity <= (product["stock"] or 0):
                         raise ValueError(
                             f"Check the available stock for {product["productName"]}"
                         )
-                    price = Decimal(str(product["SALEPRICE"])).qunatize(
+                    price = Decimal(str(product["salePrice"])).quantize(
                         Decimal("0.01")
                     )
                     if price <= 0:
@@ -236,7 +245,7 @@ def create_pending_order(user_id,cart,checkout_key):
                         )
                     cursor.execute(
                         """INSERT INTO ORDER_DETAILS
-                        (ORDER_ID,PRODUCTID,QUANTITY,PRICE)
+                        (ORDERID,PRODUCTID,QUANTITY,PRICE)
                         VALUES(%s,%s,%s,%s)""",
                         (order_id,product_id,quantity,price),
                     )
@@ -247,17 +256,32 @@ def create_pending_order(user_id,cart,checkout_key):
             raise       
 
 #Get customer orders
-def get_customer_order(order_id,user_id):
+
+def get_customer_order(order_id, user_id):
+
     with DatabaseConnection() as connection:
-        with connection.cursor(dictionary = True,
-                               buffered = True)as cursor:
+        with connection.cursor(
+            dictionary=True,
+            buffered=True
+        ) as cursor:
+
             cursor.execute(
-                """SELECT o.ORDERID AS ID,o.STATUS AS status,
-                ROUND(SUM(D.SUBTOTAL),2) AS total
+                """
+                SELECT
+                    o.ORDERID AS id,
+                    o.STATUS AS status,
+                    ROUND(
+                        SUM(d.QUANTITY * d.PRICE), 2
+                    ) AS total
                 FROM ORDERS AS o
-                JOIN ORDER_DETAILS AS d ON d.ORDERID = o.ORDERID
-                WHERE o.ORDERID = %S AND o.USERID = %S
-                GROUP BY o.ORDERID,o.STATUS""",
-                (order_id,user_id),
-            ) 
-            return cursor.fetchone()                     
+                JOIN ORDER_DETAILS AS d
+                    ON d.ORDERID = o.ORDERID
+                WHERE o.ORDERID = %s
+                AND o.USERID = %s
+                GROUP BY o.ORDERID, o.STATUS
+                """,
+                (order_id, user_id)
+            )
+
+            return cursor.fetchone()
+                  
