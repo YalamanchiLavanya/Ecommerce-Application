@@ -270,15 +270,12 @@ def get_customer_order(order_id, user_id):
                 SELECT
                     o.ORDERID AS id,
                     o.STATUS AS status,
-                    ROUND(
-                        SUM(d.QUANTITY * d.PRICE), 2
-                    ) AS total
-                FROM ORDERS AS o
-                JOIN ORDER_DETAILS AS d
-                    ON d.ORDERID = o.ORDERID
-                WHERE o.ORDERID = %s
-                AND o.USERID = %s
-                GROUP BY o.ORDERID, o.STATUS
+                    o.RAZORPAY_PAYMENT_ID AS payment_id,
+                    sum(d.SUBTOTAL)AS total
+                    from ORDERS AS o
+                    join ORDER_DEATAILS AS d ON d.ORDERID = o.ORDERID
+                    WHERE o.ORDERID = %s AND o.USERID = %s
+                    GROUP BY o.ORDERID,o.STATUS,o.RAZORPAY_PAYMENT_ID
                 """,
                 (order_id, user_id)
             )
