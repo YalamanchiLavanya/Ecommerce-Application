@@ -21,9 +21,11 @@ from database.utilsDB import get_active_products,get_product_by_id,get_product_c
 import secrets
 from decimal import Decimal
 from hashlib import sha256      #Operates on raw bytes rather than text
+from payment import checkout      #Razorpay integration
 
 load_dotenv(Path(__file__).with_name(".env"))
 app = Flask(__name__) 
+app.register_blueprint(checkout)
 app.secret_key = os.getenv("OTP_SECRET")
 if not app.secret_key:
     raise RuntimeError("Set SECRET_KEY in .env before starting the app.")
@@ -403,7 +405,11 @@ def order_confirmation(order_id):
         abort(503)
     if order is None:
         abort(404)
-    return render_template("user/order_confirmation.html",order=order)          
+    if "payment_token" not in session:
+        session["payment_token"] = secrets.token_urlsafe(32)
+    return render_template("user/order_confirmation.html",
+                           order=order,
+                           payment_token = session["payment_token"])          
             
     
 
