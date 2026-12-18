@@ -70,9 +70,11 @@ def save_captured_payment(cursor,order_id,order,payment):
         or payment.get("currency") != "INR"
     ):
         abort(409,"Payment Capture could not be confirmed")
-        cursor.excute(
-            """UPDATE ORDERS SET RAZORPAY_PAYMENT_ID = %s
-            WHERE ORDERID = %S""",(payment["id"],order_id),)
+        cursor.execute(
+        """
+        UPDATE ORDERS SET RAZORPAY_PAYMENT_ID = %s,
+        STATUS='PLACED' WHERE ORDERID = %s
+        """,(payment["id"],order_id),)
 
 @checkout.post("/orders/<int:order_id>/payment/start")
 def start_payment(order_id):
