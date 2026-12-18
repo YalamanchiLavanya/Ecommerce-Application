@@ -67,7 +67,9 @@
                 <span class="cart-count">{{ session.get("cart", {}).values() | sum }}</span>
                 </a>
 
-
+                <a href="{{ url_for('order_history') }}" class="btn btn-login">
+                My Orders
+                </a>
                 <!-- Login / Register / Logout -->
                 {% if session.get('id') %}
                     <a href="{{ url_for('logout') }}" class="btn btn-login">
