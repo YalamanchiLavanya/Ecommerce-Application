@@ -1,156 +1,176 @@
 
 {% extends "base.html" %}
 
-{% block title %}Products | ShopZone{% endblock %}
+{% block title %}Products | NovaCart{% endblock %}
 
 {% block content %}
 
-<h1>Our Products</h1>
-<p>Explore our latest products</p>
+<div class="products-page">
 
-<hr>
-
-<!-- Search Products -->
-<form method="GET" action="{{ url_for('products') }}">
-
-    <input
-        type="text"
-        name="q"
-        placeholder="Search products..."
-        value="{{ search or '' }}"
-    >
-
-    {% if selected_category %}
-        <input
-            type="hidden"
-            name="category"
-            value="{{ selected_category }}"
-        >
-    {% endif %}
-
-    <button type="submit">Search</button>
-
-</form>
-
-<hr>
+    <!-- Page Heading -->
+    <section class="products-header">
+        <h1>Our Products</h1>
+        <p>Explore our latest products</p>
+    </section>
 
 
-<!-- Product Categories -->
-<section class="categories-section">
+    <!-- Search Section -->
+    <section class="products-search">
 
-    <h2>Categories</h2>
+        <form method="GET" action="{{ url_for('products') }}">
 
-    <nav class="category-nav">
+            <input
+                type="text"
+                name="q"
+                placeholder="Search products..."
+                value="{{ search or '' }}"
+            >
 
-        <a href="{{ url_for('products', q=search) }}"
-           class="category-link {% if not selected_category %}active{% endif %}">
-            All Products
-        </a>
+            {% if selected_category %}
+                <input
+                    type="hidden"
+                    name="category"
+                    value="{{ selected_category }}"
+                >
+            {% endif %}
 
-        {% for category in categories %}
+            <button type="submit">Search</button>
 
-            <a href="{{ url_for(
-                'products',
-                category=category['category_name'],
-                q=search
-            ) }}"
-               class="category-link {% if selected_category == category['category_name'] %}active{% endif %}">
+        </form>
 
-                {{ category['category_name'] }}
+    </section>
 
+
+
+    <!-- Categories Section -->
+    <section class="categories-section">
+
+        <h2>Categories</h2>
+
+        <nav class="category-nav">
+
+            <a
+                href="{{ url_for('products', q=search) }}"
+                class="category-link {% if not selected_category %}active{% endif %}"
+            >
+                All Products
             </a>
 
-        {% endfor %}
+            {% for category in categories %}
 
-    </nav>
+                {% set category_name = category.get('category') or category.get('CATEGORY') %}
 
-</section>
-
-
-<hr>
-
-<!-- Product Catalog -->
-
-{% if catalog_unavailable %}
-
-    <h3>Products are temporarily unavailable.</h3>
-
-{% elif products %}
-
-    <h2>Available Products</h2>
-
-    <div class="products-grid">
-
-        {% for product in products %}
-
-            <div class="product-card">
-
-                {% if product['image'] %}
-
-                    <img
-                        src="{{ url_for(
-                            'static',
-                            filename='images/products/' ~ product['image']
-                        ) }}"
-                        alt="{{ product['name'] }}"
-                    >
-
-                {% else %}
-
-                    <p>No image available</p>
-
-                {% endif %}
-
-                <div class="product-info">
-
-                    <h3>{{ product['name'] }}</h3>
-
-                    <p>
-                        {{ product['category_name'] }}
-                    </p>
-
-                    <p class="product-price">
-                        ₹{{ "%.2f"|format(product['price']|float) }}
-                    </p>
-
-                    {% if product['stock']|int > 0 %}
-
-                        <p>
-                            Available: {{ product['stock'] }}
-                        </p>
-
-                    {% else %}
-
-                        <p>Out of Stock</p>
-
-                    {% endif %}
+                {% if category_name %}
 
                     <a
                         href="{{ url_for(
-                            'product_details',
-                            product_id=product['product_id']
+                            'products',
+                            category=category_name,
+                            q=search
                         ) }}"
-                        class="view-btn"
+                        class="category-link {% if selected_category == category_name %}active{% endif %}"
                     >
-                        View Details
+                        {{ category_name }}
                     </a>
 
-                </div>
+                {% endif %}
+
+            {% endfor %}
+
+        </nav>
+
+        {% if not categories %}
+            <p class="no-categories">No categories available.</p>
+        {% endif %}
+
+    </section>
+
+
+    <!-- Products Section -->
+    <section class="products-section">
+
+        <h2>Available Products</h2>
+
+        {% if catalog_unavailable %}
+
+            <h3>Products are temporarily unavailable.</h3>
+
+        {% elif products %}
+
+            <div class="products-grid">
+
+                {% for product in products %}
+
+                    <div class="product-card">
+
+                        {% if product['image'] %}
+
+                            <img
+                                src="{{ url_for(
+                                    'static',
+                                    filename='images/products/' ~ product['image']
+                                ) }}"
+                                alt="{{ product['name'] }}"
+                            >
+
+                        {% else %}
+
+                            <p>No image available</p>
+
+                        {% endif %}
+
+                        <div class="product-info">
+
+                            <h3>{{ product['name'] }}</h3>
+
+                            <p>{{ product['category_name'] }}</p>
+
+                            <p class="product-price">
+                                ₹{{ "%.2f"|format(product['price']|float) }}
+                            </p>
+
+                            {% if product['stock']|int > 0 %}
+
+                                <p>
+                                    Available: {{ product['stock'] }}
+                                </p>
+
+                            {% else %}
+
+                                <p>Out of Stock</p>
+
+                            {% endif %}
+
+                            <a
+                                href="{{ url_for(
+                                    'product_details',
+                                    product_id=product['product_id']
+                                ) }}"
+                                class="view-btn"
+                            >
+                                View Details
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
 
             </div>
 
-        {% endfor %}
+        {% else %}
 
-    </div>
+            <h3>No Products Found!</h3>
 
-{% else %}
+            <a href="{{ url_for('products') }}" class="view-btn">
+                View All Products
+            </a>
 
-    <h3>No Products Found!</h3>
+        {% endif %}
 
-    <a href="{{ url_for('products') }}">
-        View All Products
-    </a>
+    </section>
 
-{% endif %}
+</div>
 
 {% endblock %}
