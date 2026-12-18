@@ -18,6 +18,7 @@ from mysql.connector import Error,errorcode
 from database import AuthQueries,createTables
 from utils import send_verification_email,generate_otp,otp_hash
 from database.utilsDB import get_active_products,get_product_by_id,get_product_categories,create_pending_order,get_customer_order
+from database.utilsDB import get_customer_orders, get_order_invoice_items
 import secrets
 from decimal import Decimal
 from hashlib import sha256      #Operates on raw bytes rather than text
@@ -411,7 +412,30 @@ def order_confirmation(order_id):
                            order=order,
                            payment_token = session["payment_token"])          
             
-    
+ #orders and invoice routes
+@app.get("/orders")
+def order_history():
+    user_id = session.get("id")
+    if not user_id:
+        return redirect(url_for("login"))
+    orders = get_customer_orders(user_id)
+    return render_template("user/order_history.html",
+                           orders=orders)
+
+@app.get('/orders/<int:order_id>/invoice')
+def order_invoice(order_id):
+    user_id = session.get("id")
+    if not user_id:
+        return redirect(url_for("login"))
+    order = get_customer_order(order_id,user_id)
+    if not order or not order["payment_id"]:
+        abort(404)
+    items = get_order_invoice_items(order_id,user_id)
+    if not items:
+        abort(404)
+    return render_template("user/invoice.html",
+                           order=order,
+                           items=items)   
 
  
 @app.route("/logout")
