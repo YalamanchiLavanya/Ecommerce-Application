@@ -23,10 +23,12 @@ import secrets
 from decimal import Decimal
 from hashlib import sha256      #Operates on raw bytes rather than text
 from payment import checkout      #Razorpay integration
+from admin import admin
 
 load_dotenv(Path(__file__).with_name(".env"))
 app = Flask(__name__) 
 app.register_blueprint(checkout)
+app.register_blueprint(admin)
 app.secret_key = os.getenv("OTP_SECRET")
 if not app.secret_key:
     raise RuntimeError("Set SECRET_KEY in .env before starting the app.")

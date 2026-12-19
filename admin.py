@@ -72,7 +72,7 @@ def add_category():
         flash("That category already exists.","warning")
     else:
         flash(f"Category added : {name}","success")
-    return redirect(url_for("admin.dashbaord"))
+    return redirect(url_for("admin.dashboard"))
 
 
 @admin.post('/profile')
