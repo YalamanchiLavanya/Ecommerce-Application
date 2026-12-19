@@ -157,7 +157,7 @@ def get_product_by_id(product_id):
             IMGNAME AS imgname,
             STOREDPATH AS image_path,
             IS_ACTIVE AS is_active
-        FROM products
+        FROM PRODUCTS
         WHERE PRODUCTID = %s
                 """,
                 (product_id,)
