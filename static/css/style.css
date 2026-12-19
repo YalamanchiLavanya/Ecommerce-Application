@@ -1471,3 +1471,29 @@ body:has(.products-grid) h2 {
 .shop-navbar a.active {
     color: #ffffff !important;
 }
+.shop-navbar .navbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.shop-navbar .navbar-nav .nav-link {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+/* Fix About and Contact navbar appearance */
+.shop-navbar a[href="/about"],
+.shop-navbar a[href="/contact"] {
+    color: #ffffff !important;
+    opacity: 1 !important;
+    font-weight: 600 !important;
+    filter: none !important;
+    text-decoration: none !important;
+}
+
+/* Hover effect */
+.shop-navbar a[href="/about"]:hover,
+.shop-navbar a[href="/contact"]:hover {
+    color: #b69aff !important;
+    opacity: 1 !important;
+}
