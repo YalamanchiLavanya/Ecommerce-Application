@@ -22,17 +22,15 @@ def otp_hash(user_id,code):
 
 
 def send_verification_email(email, otp):
-    """Send OTP verification email using Gmail SMTP."""
+    """Send OTP email using Gmail SMTP SSL."""
 
     sender = os.getenv("SMTP_USER", "").strip()
     password = os.getenv("SMTP_PASSWORD", "").strip()
-    smtp_host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
-    smtp_port = int(os.getenv("SMTP_PORT", "587").strip())
+    host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
+    port = int(os.getenv("SMTP_PORT", "465"))
 
     if not sender or not password:
-        raise RuntimeError(
-            "SMTP_USER or SMTP_PASSWORD is missing."
-        )
+        raise RuntimeError("SMTP credentials are missing")
 
     message = EmailMessage()
     message["From"] = sender
@@ -43,37 +41,26 @@ def send_verification_email(email, otp):
         f"""
 Hello,
 
-Thank you for registering with NovaCart.
+Your NovaCart verification OTP is: {otp}
 
-Your OTP verification code is: {otp}
+This OTP expires in 10 minutes.
 
-This code expires in 10 minutes.
-
-If you did not request this code, please ignore this email.
-
-Regards,
+Thank you,
 NovaCart Team
 """
     )
 
     try:
-        if smtp_port == 465:
-            with smtplib.SMTP_SSL(
-                smtp_host, smtp_port, timeout=20
-            ) as server:
-                server.login(sender, password)
-                server.send_message(message)
+        with smtplib.SMTP_SSL(
+            host,
+            port,
+            timeout=30
+        ) as server:
 
-        else:
-            with smtplib.SMTP(
-                smtp_host, smtp_port, timeout=20
-            ) as server:
-                server.ehlo()
-                server.starttls()
-                server.ehlo()
-                server.login(sender, password)
-                server.send_message(message)
+            server.login(sender, password)
+            server.send_message(message)
 
     except Exception:
-        # Log the actual error in the application logs.
+        import logging
+        logging.exception("SMTP EMAIL DELIVERY ERROR")
         raise
