@@ -1,5 +1,5 @@
 import os
-import smtplib
+import requests
 from email.message import EmailMessage
 import secrets
 import hmac
@@ -21,46 +21,51 @@ def otp_hash(user_id,code):
                     "sha256").hexdigest()
 
 
+
+
 def send_verification_email(email, otp):
-    """Send OTP email using Gmail SMTP SSL."""
+    """Send OTP using Brevo HTTPS API."""
 
-    sender = os.getenv("SMTP_USER", "").strip()
-    password = os.getenv("SMTP_PASSWORD", "").strip()
-    host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
-    port = int(os.getenv("SMTP_PORT", "465"))
+    api_key = os.getenv("BREVO_API_KEY")
+    sender_email = os.getenv("EMAIL_FROM")
 
-    if not sender or not password:
-        raise RuntimeError("SMTP credentials are missing")
+    if not api_key or not sender_email:
+        raise RuntimeError("Brevo API configuration is missing")
 
-    message = EmailMessage()
-    message["From"] = sender
-    message["To"] = email
-    message["Subject"] = "Verify your NovaCart registration"
+    url = "https://api.brevo.com/v3/smtp/email"
 
-    message.set_content(
-        f"""
-Hello,
+    headers = {
+        "accept": "application/json",
+        "api-key": api_key,
+        "content-type": "application/json"
+    }
 
-Your NovaCart verification OTP is: {otp}
+    payload = {
+        "sender": {
+            "name": "NovaCart",
+            "email": sender_email
+        },
+        "to": [
+            {"email": email}
+        ],
+        "subject": "Verify your NovaCart registration",
+        "textContent": (
+            f"Your NovaCart verification OTP is {otp}. "
+            "It expires in 10 minutes."
+        )
+    }
 
-This OTP expires in 10 minutes.
-
-Thank you,
-NovaCart Team
-"""
+    response = requests.post(
+        url,
+        headers=headers,
+        json=payload,
+        timeout=20
     )
 
-    try:
-        with smtplib.SMTP_SSL(
-            host,
-            port,
-            timeout=30
-        ) as server:
+    if response.status_code not in (200, 201, 202):
+        raise RuntimeError(
+            f"Brevo email error: {response.status_code} "
+            f"{response.text}"
+        )
 
-            server.login(sender, password)
-            server.send_message(message)
-
-    except Exception:
-        import logging
-        logging.exception("SMTP EMAIL DELIVERY ERROR")
-        raise
+    return response.json()
