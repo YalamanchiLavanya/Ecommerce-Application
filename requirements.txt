@@ -3,4 +3,5 @@ mysql-connector-python
 bcrypt
 dotenv
 setuptools
-gunicorn
+requests
+razorpay
