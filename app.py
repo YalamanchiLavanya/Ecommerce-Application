@@ -152,7 +152,13 @@ def resend_verification():
 @app.route('/login',methods=["GET","POST"])
 def login():
     if request.method == "GET":
-        return render_template('login.html')
+        if request.method == "GET":
+           return render_template(
+        'login.html',
+        next_page=request.args.get("next", "")
+    )
+
+    next_page = request.form.get("next", "")
     email = request.form.get("email","").strip().lower()
     password = request.form.get("password","").encode("utf-8")
     try:
@@ -185,7 +191,16 @@ def login():
     session["email"] = user["email"]
     session["role"] = role
     if role == "ADMIN":
-        return redirect(url_for("admin.dashboard"))
+       return redirect(url_for("admin.dashboard"))
+
+    # Redirect users to the requested page after login
+    if (
+        next_page
+        and next_page.startswith("/")
+        and not next_page.startswith("//")
+    ):
+        return redirect(next_page)
+
     return redirect(url_for("products"))
 @app.route("/products")
 def products():
@@ -441,6 +456,24 @@ def order_invoice(order_id):
                            order=order,
                            items=items)   
 
+@app.route('/about')
+def about():
+    return render_template('about.html')
+
+
+@app.route('/contact')
+def contact():
+    return render_template('contact.html')
+
+
+@app.route('/shop-now')
+def shop_redirect():
+    if session.get('user_id'):
+        return redirect(url_for('products'))
+
+    return redirect(
+        url_for('login', next=url_for('products'))
+    )
  
 @app.route("/logout")
 def logout():
