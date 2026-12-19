@@ -1316,3 +1316,158 @@ body:has(.products-grid) h2 {
         padding: 9px 15px;
     }
 }
+
+/* =====================================
+   NOVACART ABOUT AND CONTACT PAGES
+===================================== */
+
+.info-page {
+    min-height: 80vh;
+    padding: 60px 8%;
+    color: #f5f3ff;
+    text-align: center;
+}
+
+.info-hero {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 45px 20px 65px;
+}
+
+.info-tag {
+    display: inline-block;
+    padding: 9px 20px;
+    border-radius: 30px;
+    background: rgba(121, 87, 245, 0.2);
+    border: 1px solid rgba(173, 154, 255, 0.4);
+    color: #c3afff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.info-hero h1 {
+    max-width: 850px;
+    margin: 25px auto;
+    font-size: clamp(32px, 5vw, 55px);
+    font-weight: 800;
+}
+
+.info-hero p,
+.info-content p {
+    max-width: 750px;
+    margin: 15px auto;
+    color: #c1c5d9;
+    font-size: 17px;
+    line-height: 1.8;
+}
+
+.info-content {
+    max-width: 950px;
+    margin: 35px auto;
+    padding: 35px 20px;
+    border-radius: 18px;
+    background: rgba(26, 36, 64, 0.65);
+}
+
+.info-content h2 {
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.info-features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    max-width: 1100px;
+    margin: 45px auto;
+}
+
+.info-card {
+    padding: 30px 22px;
+    border-radius: 18px;
+    background: #1a2440;
+    border: 1px solid rgba(173, 154, 255, 0.2);
+    transition: 0.3s ease;
+}
+
+.info-card:hover {
+    transform: translateY(-6px);
+    border-color: #7957f5;
+}
+
+.info-card h3 {
+    color: #ad9aff;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.info-card p {
+    color: #c1c5d9;
+    line-height: 1.7;
+}
+
+.info-card a {
+    color: #ad9aff;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.info-btn {
+    display: inline-block;
+    margin-top: 20px;
+    padding: 14px 28px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #7957f5, #a16aff);
+    color: white !important;
+    text-decoration: none;
+    font-weight: 700;
+    transition: 0.3s ease;
+}
+
+.info-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(121, 87, 245, 0.3);
+}
+
+.info-bottom {
+    padding: 45px 20px;
+}
+
+.info-bottom h2 {
+    font-size: 30px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .info-page {
+        padding: 35px 5%;
+    }
+
+    .info-features {
+        grid-template-columns: 1fr;
+    }
+
+    .info-hero {
+        padding: 30px 10px;
+    }
+}
+/* NovaCart Navbar Link Colors */
+.shop-navbar a,
+.shop-navbar .nav-link,
+.shop-navbar .navbar-nav .nav-link {
+    color: #ffffff !important;
+    text-decoration: none;
+}
+
+/* Hover Effect */
+.shop-navbar a:hover,
+.shop-navbar .nav-link:hover {
+    color: #ad9aff !important;
+}
+
+/* Active Navbar Link */
+.shop-navbar .nav-link.active,
+.shop-navbar a.active {
+    color: #ffffff !important;
+}
