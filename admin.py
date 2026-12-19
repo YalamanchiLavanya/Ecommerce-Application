@@ -34,3 +34,18 @@ def require_admin():
             ):
                 abort(400,
                       description ="Reload the dashboard and try again")
+
+
+@admin.get("/")
+def dashboard():
+    if "admin_csrf" not in session:
+        session["admin_csrf"] = secrets.token_urlsafe(32)
+    with DatabaseConnection() as connection:
+        with connection.cursor(dictionary=True) as cursor:
+            cursor.execute(
+            "SELECT NAME as name from categories order by name")
+    return render_template(
+        "admin/dashboard.html",profile = g.admin_user,
+        csrf_token = session["admin_csrf"],
+        categories=categories,)    
+                
