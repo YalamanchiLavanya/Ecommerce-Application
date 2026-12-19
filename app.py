@@ -26,12 +26,15 @@ from payment import checkout      #Razorpay integration
 from admin import admin
 
 load_dotenv(Path(__file__).with_name(".env"))
-app = Flask(__name__) 
+app = Flask(__name__)
+
 app.register_blueprint(checkout)
 app.register_blueprint(admin)
-app.secret_key = os.getenv("OTP_SECRET")
+
+app.secret_key = os.getenv("SECRET_KEY")
+
 if not app.secret_key:
-    raise RuntimeError("Set SECRET_KEY in .env before starting the app.")
+    raise RuntimeError("Set SECRET_KEY in environment variables.")
 #"Lax" -->This config will restricts whenthe browser sends
 #your session cookie on cross-site requests
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
