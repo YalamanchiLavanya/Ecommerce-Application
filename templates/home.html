@@ -24,16 +24,17 @@
                     Discover your favorites from our growing collection of quality products at prices you'll love.
                 </p>
 
-                <div class="mt-4">
-                    <a href="/admin/dashboard" class="btn btn-primary btn-lg px-4 me-2">
-                        Shop Now
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
+                <div class="hero-buttons">
 
-                    <a href="#" class="btn btn-outline-light btn-lg px-4">
-                        Explore
-                    </a>
-                </div>
+    <a href="{{ url_for('shop_redirect') }}" class="hero-btn">
+        Shop Now <span>→</span>
+    </a>
+
+    <a href="{{ url_for('shop_redirect') }}" class="hero-btn secondary">
+        Explore
+    </a>
+
+</div>
 
             </div>
 
