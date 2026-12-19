@@ -170,14 +170,9 @@ def get_product_by_id(product_id):
 def get_product_categories():
     with DatabaseConnection() as connection:
         with connection.cursor(dictionary=True) as cursor:
-            cursor.execute("""
-                SELECT DISTINCT
-                    CATEGORY AS category
-                FROM PRODUCTS
-                WHERE CATEGORY IS NOT NULL
-                  AND TRIM(CATEGORY) != ''
-                ORDER BY CATEGORY
-            """)
+            cursor.execute("""SELECT NAME AS category
+                FROM CATEGORIES
+                ORDER BY NAME""")
 
             return cursor.fetchall()
 
