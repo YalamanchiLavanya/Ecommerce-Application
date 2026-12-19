@@ -44,8 +44,32 @@ def dashboard():
         with connection.cursor(dictionary=True) as cursor:
             cursor.execute(
             "SELECT NAME as name from categories order by name")
+            categories = cursor.fetchall()
     return render_template(
-        "admin/dashboard.html",profile = g.admin_user,
+        "admin/dashboard.html",
+        profile = g.admin_user,
         csrf_token = session["admin_csrf"],
         categories=categories,)    
-                
+
+
+@admin.post("/categories")
+def add_category():
+    name = request.form.get("category_name","").strip()
+    if not name or len(name) > 50:
+        flash("Enter a category name upto 50 characters","warning")
+        return redirect(url_for("admin.dashbaord"))
+    try:
+        with DatabaseConnection() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """INSERT INTO CATEGORIES (NAME) VALUES (%s)""",
+                    (name,),
+                )
+            connection.commit()
+    except IntegrityError as error:
+        if error.errno!= errorcode.ER_DUP_ENTRY:
+            raise 
+        flash("That category already exists.","warning")
+    else:
+        flash(f"Category added : {name}","success")
+    return redirect(url_for("admin.dashbaord"))
