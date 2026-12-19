@@ -1,6 +1,7 @@
+
 {% extends "base.html" %}
 
-{% block title %}Login | ShopZone{% endblock %}
+{% block title %}Login | NovaCart{% endblock %}
 
 {% block content %}
 
@@ -22,15 +23,21 @@
                 </h2>
 
                 <p class="auth-subtitle">
-                    Login to your ShopZone account
+                    Login to your NovaCart account
                 </p>
 
             </div>
 
-
             <!-- Login Form -->
             <form method="POST"
                   action="{{ url_for('login') }}">
+
+                <!-- Preserve destination after login -->
+                <input
+                    type="hidden"
+                    name="next"
+                    value="{{ next_page or '' }}"
+                >
 
                 <!-- Email -->
                 <div class="mb-3">
@@ -53,12 +60,12 @@
                             class="form-control"
                             placeholder="Enter your email"
                             autocomplete="email"
-                            required>
+                            required
+                        >
 
                     </div>
 
                 </div>
-
 
                 <!-- Password -->
                 <div class="mb-3">
@@ -81,12 +88,12 @@
                             class="form-control"
                             placeholder="Enter your password"
                             autocomplete="current-password"
-                            required>
+                            required
+                        >
 
                     </div>
 
                 </div>
-
 
                 <!-- Remember + Forgot -->
                 <div class="d-flex justify-content-between
@@ -98,7 +105,8 @@
                             class="form-check-input"
                             type="checkbox"
                             id="remember"
-                            name="remember">
+                            name="remember"
+                        >
 
                         <label class="form-check-label"
                                for="remember">
@@ -114,7 +122,6 @@
 
                 </div>
 
-
                 <!-- Login Button -->
                 <button
                     type="submit"
@@ -126,7 +133,6 @@
                 </button>
 
             </form>
-
 
             <!-- Register -->
             <div class="text-center mt-4">
