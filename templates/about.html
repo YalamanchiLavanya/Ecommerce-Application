@@ -1,0 +1,71 @@
+
+{% extends "base.html" %}
+
+{% block title %}About Us | NovaCart{% endblock %}
+
+{% block content %}
+
+<section class="info-page">
+
+    <div class="info-hero">
+        <span class="info-tag">ABOUT NOVACART</span>
+        <h1>Shopping Made Simple. Shopping Made Better.</h1>
+        <p>
+            Welcome to NovaCart, your destination for discovering
+            quality products, great choices and a convenient
+            online shopping experience.
+        </p>
+        <a href="{{ url_for('shop_redirect') }}" class="info-btn">
+            Explore Products
+        </a>
+    </div>
+
+    <div class="info-content">
+        <h2>Who We Are</h2>
+        <p>
+            NovaCart is an online shopping platform designed to make
+            product discovery and purchasing simple and convenient.
+            We bring different product categories together in one place
+            so customers can easily explore what they need.
+        </p>
+    </div>
+
+    <div class="info-content">
+        <h2>Our Mission</h2>
+        <p>
+            Our mission is to provide a smooth, user-friendly shopping
+            experience with easy product browsing, secure account access
+            and convenient order management.
+        </p>
+    </div>
+
+    <div class="info-features">
+
+        <div class="info-card">
+            <h3>Wide Selection</h3>
+            <p>Explore products across different categories.</p>
+        </div>
+
+        <div class="info-card">
+            <h3>Easy Shopping</h3>
+            <p>Find products and browse with a simple interface.</p>
+        </div>
+
+        <div class="info-card">
+            <h3>Order Management</h3>
+            <p>View and track your orders from your account.</p>
+        </div>
+
+    </div>
+
+    <div class="info-bottom">
+        <h2>Discover Something You Love</h2>
+        <p>Your next favorite product could be just a click away.</p>
+        <a href="{{ url_for('shop_redirect') }}" class="info-btn">
+            Shop Now
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}
