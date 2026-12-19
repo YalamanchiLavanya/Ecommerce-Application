@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+
+{% block title %}Contact Us | NovaCart{% endblock %}
+
+{% block content %}
+
+<section class="info-page">
+
+    <div class="info-hero">
+        <span class="info-tag">CONTACT NOVACART</span>
+        <h1>We're Here to Help</h1>
+        <p>
+            Have a question about products, orders or your account?
+            Find the right way to get in touch with us.
+        </p>
+    </div>
+
+    <div class="info-features">
+
+        <div class="info-card">
+            <h3>Product Enquiries</h3>
+            <p>
+                Need more information about a product?
+                Browse our product collection and details.
+            </p>
+        </div>
+
+        <div class="info-card">
+            <h3>Order Support</h3>
+            <p>
+                Have a question about an existing order?
+                Visit My Orders to view your order information.
+            </p>
+            <a href="{{ url_for('order_history') }}">View My Orders</a>
+        </div>
+
+        <div class="info-card">
+            <h3>Account Assistance</h3>
+            <p>
+                Need help accessing your account?
+                Visit the login page to continue.
+            </p>
+            <a href="{{ url_for('login') }}">Login</a>
+        </div>
+
+    </div>
+
+    <div class="info-content">
+        <h2>How Can We Help?</h2>
+        <p>
+            We want your shopping experience to be simple and convenient.
+            For product-related questions, visit our Shop page.
+            For order-related questions, check your order history.
+        </p>
+
+        <a href="{{ url_for('shop_redirect') }}" class="info-btn">
+            Browse Products
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}
